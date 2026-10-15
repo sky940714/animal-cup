@@ -91,3 +91,113 @@ canvas {
   color: #fff;
 }
 
+
+
+/* ===== global theme system ===== */
+html[data-theme="dark"], body.ac-dark {
+  color-scheme: dark;
+  background: #0b100d;
+  color: #eef4e9;
+}
+/* Theme class lives on <body> (ThemeBootstrap) but ALSO on <html data-theme>
+   — set by an inline <head> script BEFORE first paint so dark users never
+   flash the light theme (FOUC). data-theme survives React hydration, so the
+   html-scoped selectors below cover the pre-hydration frames; the body-scoped
+   ones cover everything after. */
+body.ac-dark, html[data-theme="dark"] body {
+  background: radial-gradient(circle at 50% 0%, #243622 0%, #0b100d 72%);
+}
+body.ac-dark .theme-toggle, html[data-theme="dark"] .theme-toggle {
+  background: #1b241c;
+  color: #dff2ce;
+  border-color: #465446;
+  box-shadow: 0 5px 14px rgba(0,0,0,.35);
+}
+body.ac-dark .theme-toggle:hover, html[data-theme="dark"] .theme-toggle:hover { background:#263327; transform:translateY(-1px); }
+body.ac-dark .lang-switcher__toggle, html[data-theme="dark"] .lang-switcher__toggle {
+  background:#1a211b;
+  color:#dff2ce;
+  border-color:#39463a;
+}
+body.ac-dark .lang-switcher__menu, html[data-theme="dark"] .lang-switcher__menu {
+  background:#151c17;
+  border-color:#39463a;
+  box-shadow:0 10px 24px rgba(0,0,0,.45);
+}
+body.ac-dark .lang-switcher__menu button, html[data-theme="dark"] .lang-switcher__menu button { color:#dfe9dc; }
+body.ac-dark .lang-switcher__menu button:hover, html[data-theme="dark"] .lang-switcher__menu button:hover { background:#253127; }
+body.ac-dark .lang-switcher__menu button.is-active, html[data-theme="dark"] .lang-switcher__menu button.is-active { background:#5d9038; color:#fff; }
+
+/* ===== Animal Cup Remastered shared menu skin =====
+   Secondary screens deliberately reuse the base game's storybook language:
+   grass gradient, cream cards, rounded green controls, soft paper shadows.
+*/
+.ac-menu-shell,.game-settings,.cup-page,.season-page,.profile-page{min-height:100vh;background:radial-gradient(120% 100% at 50% 45%,#6aa843 0%,#5d9038 55%,#4f8a2f 100%);font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;}
+.ac-menu-card,.game-settings .settings-card,.cup-card,.season-card,.profile-card{border-radius:20px;border:4px solid #fffef8;box-shadow:0 8px 20px rgba(60,50,30,.32);background:#fffef8;}
+.ac-menu-btn,.game-settings button,.game-settings select{border-radius:14px;font-family:inherit;font-weight:900;}
+.ac-menu-btn{border:2px solid #41702a;background:#5d9038;color:#fff7e2;box-shadow:0 4px 0 #41702a;padding:10px 16px;}
+.ac-dark .ac-menu-shell,.ac-dark .game-settings,.ac-dark .cup-page,.ac-dark .season-page,.ac-dark .profile-page{background:radial-gradient(120% 100% at 50% 45%,#30472b 0%,#243a24 55%,#111811 100%);}
+.ac-dark .ac-menu-card,.ac-dark .game-settings .settings-card,.ac-dark .cup-card,.ac-dark .season-card,.ac-dark .profile-card{background:#171d18;border-color:#2e392f;}
+
+/* Base-game menu consistency: all career/cup/season/profile/settings surfaces share the same paper-card language. */
+.cup-page,.season-page,.profile-page,.game-settings{font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;}
+.cup-page .cup-card,.season-page .season-card,.profile-page .profile-card,.game-settings .settings-card{border-radius:20px;box-shadow:0 8px 20px rgba(60,50,30,.32);}
+.cup-page button,.season-page button,.profile-page button,.game-settings button,.cup-page a,.season-page a,.profile-page a,.game-settings a{font-family:inherit;font-weight:900;border-radius:14px;}
+.cup-page .cup-primary,.season-page .season-primary,.profile-page .ak-btn,.game-settings .preset-grid button.selected{background:#5d9038;color:#fff7e2;border-color:#41702a;box-shadow:0 4px 0 #41702a;}
+.ac-dark .cup-page .cup-card,.ac-dark .season-page .season-card,.ac-dark .profile-page .profile-card,.ac-dark .game-settings .settings-card{background:#171d18;border-color:#2e392f;color:#eef4e9;}
+
+
+/* ===== unified Animal Cup menu finish ===== */
+.cup-page,.season-page,.profile-page,.game-settings{padding:22px;}
+.season-page,.profile-page,.game-settings{background:radial-gradient(120% 100% at 50% 45%,#6aa843 0%,#5d9038 55%,#4f8a2f 100%);color:#4b3822;}
+.season-head,.profile-head,.game-settings>header{max-width:1100px;margin:0 auto 18px;}
+.season-head,.profile-head{min-height:70px;}
+.season-head h1,.profile-head h1,.game-settings h1{font-family:"Titan One","Trebuchet MS",sans-serif;font-weight:400;}
+.season-head>button,.profile-head>button,.game-settings>header>a{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff7e2;border-radius:12px;padding:10px 14px;text-decoration:none;font-weight:900;cursor:pointer;}
+.game-settings>header>a{display:inline-block;}
+.game-settings .settings-card{max-width:1100px;padding:clamp(20px,4vw,38px);border:4px solid #fffef8;background:#fffef8;}
+.game-settings .preset-grid button,.game-settings .settings-list label,.game-settings .ctrl-col{border-radius:14px;}
+.game-settings .settings-list label,.game-settings .ctrl-col{background:#f7f1df;}
+.game-settings .settings-card h2,.game-settings .settings-h2{color:#5d9038;}
+.game-settings .rule-card{background:#f7f1df;border-color:rgba(120,90,50,.16);}
+.ac-dark .season-page,.ac-dark .profile-page,.ac-dark .game-settings{background:radial-gradient(120% 100% at 50% 45%,#30472b 0%,#243a24 55%,#111811 100%);color:#edf4e9;}
+.ac-dark .season-head>button,.ac-dark .profile-head>button,.ac-dark .game-settings>header>a{background:#1b241c;border-color:#465446;color:#e6f0df;}
+.ac-dark .game-settings .settings-card{background:#171d18;border-color:#2e392f;}
+.ac-dark .game-settings .settings-list label,.ac-dark .game-settings .ctrl-col,.ac-dark .game-settings .rule-card{background:#222b23;color:#edf4e9;}
+.ac-dark .game-settings .settings-card h2,.ac-dark .game-settings .settings-h2{color:#9fd172;}
+@media(max-width:700px){.season-page,.profile-page,.game-settings,.cup-page{padding:14px;}.season-head,.profile-head{flex-wrap:wrap;}.game-settings .settings-card{padding:18px;}}
+
+
+/* Device-safe viewport foundation: use dynamic viewport units when supported so
+   browser URL bars, Android navigation bars and notches do not steal layout
+   space from game screens. */
+html {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: #05070a;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+@supports (height: 100dvh) {
+  body {
+    min-height: 100dvh;
+  }
+}
+
+/* Avoid accidental browser zoom/scroll gestures on interactive game surfaces.
+   The match canvas already owns its pointer gestures. */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}

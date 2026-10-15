@@ -1,177 +1,121 @@
-<div align="center">
+# 🐾 Animal Cup Remastered
 
-# 🐾 Animal Cup — AI 动物足球模拟器
+**A community-developed remastered version of the original Animal Cup game.**
 
-**AI Animal Football Simulator**
+Animal Cup Remastered is a rebuilt and expanded version of the original **Animal Cup** experience. It keeps the core animal-football concept while providing a modern codebase, mobile-friendly gameplay, and web deployment support.
 
-从 8 支动物国家队中挑选你的队伍，排布阵型，观看全程模拟的 7v7 足球赛事，实时统计数据 — 移动端随处可玩。
+> **Important:** This repository is the **remastered/community version**. It is not the original Animal Cup repository.
 
-Pick from 8 animal national teams, set your formation, and watch fully simulated 7v7 matches with live stats — playable anywhere on mobile.
+## 🎮 What is Animal Cup Remastered?
 
-[English](#english) · [中文](#中文)
+Choose from animal national teams, set your formation, and watch simulated 7v7 football matches with live statistics. The game is designed for desktop and mobile devices.
 
-</div>
+### ✨ Remastered goals
+- 🐾 Preserve the fun concept of the original Animal Cup
+- ⚽ Improve and expand the gameplay experience
+- 📱 Keep the game mobile-friendly
+- 🌐 Make the project easy to run and deploy on the web
+- ☁️ Support free-friendly deployment with Cloudflare Workers
+- 🛠️ Keep the project open to further community development
+- 🏆 Add a persistent Championship/Career mode
+- 📊 Track lifetime match statistics, coins, streaks and achievements
+- 💾 Save progression locally with no account or paid backend
+- 🎮 Support human play, AI-vs-AI watching, touch controls and LAN play
 
----
+## 🏆 Original Animal Cup
 
-<a name="中文"></a>
+The original Animal Cup was published through the **HappySeeds** platform:
 
-## 中文
+- Original game: https://app-ce3abc4512.happyseeds.space/
+- HappySeeds: https://happyseeds.ai/
 
-> **项目来源**
-> 本项目基于 [HappySeeds](https://happyseeds.ai/) 平台上的原创作品
-> [Animal Cup](https://app-ce3abc4512.happyseeds.space/) Remix 后，
-> 使用 **Claude Code** 进行二次开发并开源。
+This remastered project builds on that concept while maintaining a clear distinction between the original project and this community-developed version.
 
-### 🎮 简介
+## 🏆 Full game systems
 
-Animal Cup 灵感来自经典街机足球游戏。你从 8 支动物国家队中选择队伍、设置阵型，然后观看一场完全模拟的 7v7 比赛，并实时查看比赛数据。整个游戏为移动端优化，随时随地都能玩，同时支持局域网多人对战。
+Animal Cup Remastered is more than a match viewer. The current game layer includes:
 
-### 🚀 技术栈
+- **Quick Match** — choose teams, formations, difficulty, match length and kit.
+- **Human Play** — control your team on desktop or touch devices.
+- **AI Watch** — let both teams play while you follow the broadcast-style HUD.
+- **Championship Cup** — a persistent three-round knockout career run with a trophy outcome.
+- **Career profile** — local matches, wins, draws, losses, goals, coins, streaks and achievements.
+- **Match presentation** — scoreboard, possession/stat overlays, goal effects, crowd/audio events, screenshots, zoom and full-time results.
+- **LAN multiplayer** — phones can act as controllers for a shared-screen match.
+- **Mobile/PWA support** — responsive landing UI, touch controls and installable web-app metadata.
 
-- **框架**：Next.js 15（App Router）+ React 19
-- **比赛引擎**：预构建的 Pixi.js 运行时（`public/match-runtime-min/`）
-- **部署**：Cloudflare Workers（通过 OpenNext）
-- **多人对战**：局域网 WebSocket 中继（手机作为无线手柄）
-- **国际化**：内置多语言支持（`app/i18n/`）
+Progress is stored in browser `localStorage`; no login, database or paid service is required for the core progression systems.
 
-### 📂 项目结构
+## ⚽ Gameplay (FC 26/27-style)
 
-```text
-app/
-├── api/          # 后端 API 路由
-├── data/         # 队伍、球员等游戏数据
-├── i18n/         # 多语言文案
-├── lan/          # 局域网对战页面
-├── lobby/        # 大厅（选队、排阵型）
-├── match/        # 比赛页面
-├── pad/          # 手机手柄页面
-├── ui/           # UI 组件
-├── GameClient.jsx  # 游戏客户端入口
-├── Landing.jsx     # 落地页
-└── layout.jsx      # 全局布局
-public/
-└── match-runtime-min/   # 预构建的比赛引擎（Pixi 运行时）
-script/           # 构建 / 校验 / 局域网服务脚本
-```
+The remaster layers a FIFA/EA-FC-style rules layer over the match engine. The full spec — match rules, preset tuning table, control maps, the player attribute model, resolution algorithms, AI, set pieces, keepers, physicality, UI feedback and the engine-side roadmap — lives in **[docs/gameplay-rules.md](docs/gameplay-rules.md)**.
 
-### 🕹 快速开始
+Highlights:
 
-推荐使用 pnpm（仓库已附带 `pnpm-lock.yaml`）：
+- **Two playstyle presets** — 🎮 **Arcade** (fast, forgiving) and 🧠 **Authentic** (slower, tighter, more physical). Player speed/acceleration multipliers are applied live by the engine; the rest of the tuning table is the reference contract for pass/shot/tackle/duel resolution.
+- **Assisted vs manual passing** — FC-style, with **Shift** (or the touch sprint button) flipping the mode mid-match, applied to the live engine users.
+- **AI assistance** — low/medium/high shifts the effective AI level of launched matches.
+- **Player attribute model** — per-team, per-role stat sheets (PAC/SHO/PAS/DRI/DEF/PHY/HEA) plus **weak-foot** and **skill-move stars**, shown on the landing team cards and on the in-match controlled-player chip.
+- **Controls for every platform** — the in-game legend and Settings page show the engine's *real* keyboard layout (including **Ctrl = jockey**, **T = trap**), the mobile touch layout, and the LAN pad. A **jockey button** (walk for tight close-downs) is available on touch and pad, matching the PC `Ctrl` key.
+- **Match feedback** — controlled-player info chip, set-piece phase banners (corner / goal kick / throw-in / kick-off), pass aim line, and slow-mo shooting (hold shoot).
 
-```bash
-# 安装依赖
-pnpm install
+## 🚀 Technology
+- **Framework:** Next.js 15 (App Router) + React 19
+- **Match engine:** Pixi.js runtime (`public/match-runtime-min/`)
+- **Deployment:** Cloudflare Workers via OpenNext
+- **Multiplayer:** LAN WebSocket relay
+- **Internationalization:** Built-in multi-language support
+- **Package manager:** pnpm
 
-# 启动开发服务器（端口 13000）
-pnpm dev
-```
+## 🕹️ Run locally
 
-打开 `http://localhost:13000` 即可。
+Install dependencies with `pnpm install`, then start the development server with `pnpm dev`.
 
-**局域网多人对战：**
+The development server uses port `13000`.
 
-```bash
-pnpm dev:lan
-```
+### LAN multiplayer
 
-比赛在共享大屏上运行，手机扫码后作为无线手柄接入。
+Use `pnpm dev:lan` to start development with LAN multiplayer support. The match can run on a shared screen while phones connect as wireless controllers.
 
-### 🛠 常用脚本
+## ☁️ Cloudflare Workers
 
-| 命令 | 说明 |
+The project includes an OpenNext Cloudflare build. Use `pnpm build:worker` to build the Cloudflare Workers version.
+
+Intended deployment flow:
+
+**GitHub → Build → OpenNext → Cloudflare Workers → Animal Cup Remastered**
+
+## 📂 Project structure
+
+- `app/` — application pages, APIs, game data, lobby, match, LAN and UI
+- `public/match-runtime-min/` — pre-built match engine
+- `script/` — build, validation and LAN service scripts
+
+## 🛠️ Common scripts
+
+| Command | Purpose |
 | --- | --- |
-| `pnpm dev` | 启动开发服务器（端口 13000） |
-| `pnpm dev:lan` | 启动带局域网对战的开发服务器 |
-| `pnpm lan` | 单独启动局域网中继服务 |
-| `pnpm build` | 生产构建 |
-| `pnpm build:worker` | 构建 Cloudflare Workers 版本 |
-| `pnpm start` | 运行生产构建 |
-
-### 📄 许可证
-
-本项目基于 [Apache License 2.0](./LICENSE) 开源。
-
----
-
-<a name="english"></a>
-
-## English
-
-> **Origin**
-> This project is derived from the original
-> [Animal Cup](https://app-ce3abc4512.happyseeds.space/) on
-> [HappySeeds](https://happyseeds.ai/), remixed and rebuilt with **Claude Code**.
-
-### 🎮 Overview
-
-Animal Cup is inspired by classic arcade football games. Pick from 8 animal
-national teams, set your formation, then watch a fully simulated 7v7 match
-with live stats. The whole game is mobile-optimized so you can play anywhere,
-and it supports local-network multiplayer.
-
-### 🚀 Tech Stack
-
-- **Framework**: Next.js 15 (App Router) + React 19
-- **Match Engine**: Pre-built Pixi.js runtime (`public/match-runtime-min/`)
-- **Deployment**: Cloudflare Workers (via OpenNext)
-- **Multiplayer**: LAN WebSocket relay (phones act as wireless gamepads)
-- **i18n**: Built-in multi-language support (`app/i18n/`)
-
-### 📂 Project Structure
-
-```text
-app/
-├── api/          # Backend API routes
-├── data/         # Game data (teams, players, etc.)
-├── i18n/         # Localized strings
-├── lan/          # LAN multiplayer pages
-├── lobby/        # Lobby (team select, formation setup)
-├── match/        # Match page
-├── pad/          # Phone gamepad page
-├── ui/           # UI components
-├── GameClient.jsx  # Game client entry
-├── Landing.jsx     # Landing page
-└── layout.jsx      # Global layout
-public/
-└── match-runtime-min/   # Pre-built match engine (Pixi runtime)
-script/           # Build / verification / LAN server scripts
-```
-
-### 🕹 Quick Start
-
-pnpm is recommended (a `pnpm-lock.yaml` is shipped):
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start the dev server (port 13000)
-pnpm dev
-```
-
-Open `http://localhost:13000`.
-
-**LAN multiplayer:**
-
-```bash
-pnpm dev:lan
-```
-
-The match runs on a shared big screen; phones scan a QR code to join as
-wireless gamepads.
-
-### 🛠 Scripts
-
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the dev server (port 13000) |
-| `pnpm dev:lan` | Dev server with LAN multiplayer |
-| `pnpm lan` | Start the LAN relay server standalone |
-| `pnpm build` | Production build |
+| `pnpm dev` | Start the development server |
+| `pnpm dev:lan` | Start development with LAN multiplayer |
+| `pnpm lan` | Start the LAN relay service |
+| `pnpm build` | Create a production build |
 | `pnpm build:worker` | Build for Cloudflare Workers |
 | `pnpm start` | Run the production build |
 
-### 📄 License
+## 📜 Project history
 
-Released under the [Apache License 2.0](./LICENSE).
+**Original Animal Cup** → **Community remix/rebuild** → **Animal Cup Remastered** → **Ongoing improvements**
+
+## 👥 Attribution
+
+This project acknowledges the original Animal Cup experience and its creators/platform. The remastered repository is maintained as a separate community-developed project.
+
+## 📄 License
+
+This repository is released under the **Apache License 2.0**. See [LICENSE](./LICENSE) for the full license text.
+
+---
+
+### 🐾 Animal Cup Remastered
+
+**Original concept preserved. New codebase. New improvements. Community-driven development.**

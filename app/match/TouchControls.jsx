@@ -1,138 +1,42 @@
 "use client";
-
-// Mobile touch controls for play mode. Left = analog joystick (movement).
-// Right = action diamond (Lob/Pass/Tackle/Shoot) with a
-// held Sprint button in the centre. Two-finger pinch zooms the camera. All input is
-// written to the window.__touchInput contract the standalone play loop folds
-// into the controller each tick. Pointer events (finger + mouse); SVG glyphs,
-// no emoji, to match the HUD icon style.
-import { useEffect, useRef } from "react";
-
-function ti() {
-  return (window.__touchInput =
-    window.__touchInput ||
-    { active: false, vx: 0, vy: 0, shoot: false, sprint: false, pass: false, lob: false, switchPlayer: false, tackle: false });
-}
-
-const SVG = (props) => (
-  <svg viewBox="0 0 24 24" width={props.s || 27} height={props.s || 27} fill="none"
-       stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-       aria-hidden>{props.children}</svg>
-);
-// Pass — straight arrow
-const PassIcon = () => <SVG><path d="M4 12h12" /><path d="M12 7l5 5-5 5" /></SVG>;
-// Shoot — classic soccer ball (centre pentagon + radiating seams)
-const ShootIcon = () => (
-  <SVG s={28}>
-    <circle cx="12" cy="12" r="8.2" />
-    <path d="M12 7.2l3.3 2.4-1.25 3.9H9.95L8.7 9.6z" />
-    <path d="M12 7.2V4M15.3 9.6l2.7-1.1M14.05 13.5l1.7 2.4M9.95 13.5l-1.7 2.4M8.7 9.6L6 8.5" />
-  </SVG>
-);
-// Lob / cross — lofted trajectory
-const LobIcon = () => <SVG><path d="M4 16.5C8 7.5 16 7.5 20 14" /><path d="M20 14l.4-3.9M20 14l-3.8 1.2" /></SVG>;
-// Tackle — defender shield
-const TackleIcon = () => <SVG><path d="M12 3.4l6.6 2.4v5c0 3.9-2.9 6.6-6.6 7.8C8.3 17.4 5.4 14.7 5.4 10.8v-5z" /></SVG>;
-// Sprint — double chevron (hold to run), sits in the centre of the diamond
-const SprintIcon = () => <SVG s={26}><path d="M6 6l6 6-6 6" /><path d="M13 6l6 6-6 6" /></SVG>;
-
-export default function TouchControls() {
-  const baseRef = useRef(null);
-  const thumbRef = useRef(null);
-  const st = useRef({ id: null, cx: 0, cy: 0, r: 56 });
-
-  useEffect(() => {
-    const T = ti();
-    T.active = true;
-    return () => { T.active = false; T.vx = 0; T.vy = 0; T.shoot = false; T.sprint = false; };
-  }, []);
-
-  // two-finger pinch -> camera zoom (window.__matchZoom). Page zoom is locked
-  // (user-scalable=no), so we own the pinch and drive the in-game camera.
-  useEffect(() => {
-    let startDist = 0, startMul = 1;
-    const d = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const onStart = (e) => {
-      if (e.touches.length === 2) {
-        startDist = d(e.touches);
-        startMul = (window.__matchZoom && window.__matchZoom.get && window.__matchZoom.get()) || 1;
-      }
-    };
-    const onMove = (e) => {
-      if (e.touches.length === 2 && startDist > 0 && window.__matchZoom) {
-        e.preventDefault();
-        window.__matchZoom.set(startMul * (d(e.touches) / startDist));
-      }
-    };
-    const onEnd = (e) => { if (e.touches.length < 2) startDist = 0; };
-    document.addEventListener("touchstart", onStart, { passive: false });
-    document.addEventListener("touchmove", onMove, { passive: false });
-    document.addEventListener("touchend", onEnd);
-    document.addEventListener("touchcancel", onEnd);
-    return () => {
-      document.removeEventListener("touchstart", onStart);
-      document.removeEventListener("touchmove", onMove);
-      document.removeEventListener("touchend", onEnd);
-      document.removeEventListener("touchcancel", onEnd);
-    };
-  }, []);
-
-  function stickDown(e) {
-    const rect = baseRef.current.getBoundingClientRect();
-    const s = st.current;
-    s.id = e.pointerId;
-    s.cx = rect.left + rect.width / 2;
-    s.cy = rect.top + rect.height / 2;
-    s.r = rect.width / 2;
-    baseRef.current.setPointerCapture(e.pointerId);
-    stickMove(e);
-  }
-  function stickMove(e) {
-    const s = st.current;
-    if (s.id !== e.pointerId) return;
-    e.preventDefault();
-    const dx = e.clientX - s.cx, dy = e.clientY - s.cy;
-    const dd = Math.hypot(dx, dy) || 1;
-    const k = Math.min(1, s.r / dd);
-    if (thumbRef.current) thumbRef.current.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-    let vx = dx / s.r, vy = dy / s.r;
-    const m = Math.hypot(vx, vy);
-    if (m > 1) { vx /= m; vy /= m; }
-    const T = ti();
-    if (m < 0.18) { T.vx = 0; T.vy = 0; } // dead zone
-    else { T.vx = vx; T.vy = vy; }        // sprint is the centre button now
-  }
-  function stickUp(e) {
-    const s = st.current;
-    if (s.id !== e.pointerId) return;
-    s.id = null;
-    if (thumbRef.current) thumbRef.current.style.transform = "translate(0px,0px)";
-    const T = ti(); T.vx = 0; T.vy = 0;
-  }
-
-  const hold = (key) => ({
-    onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); ti()[key] = true; },
-    onPointerUp: (e) => { e.preventDefault(); ti()[key] = false; },
-    onPointerCancel: () => { ti()[key] = false; },
-  });
-  const tap = (key) => ({
-    onPointerDown: (e) => { e.preventDefault(); ti()[key] = true; },
-  });
-
-  return (
-    <div className="tc" aria-hidden>
-      <div className="tc-stick" ref={baseRef}
-           onPointerDown={stickDown} onPointerMove={stickMove}
-           onPointerUp={stickUp} onPointerCancel={stickUp}>
-        <span className="tc-thumb" ref={thumbRef} />
-      </div>
-      <div className="tc-pad">
-        <button type="button" className="tc-btn tc-btn--lob" {...tap("lob")}><LobIcon /></button>
-        <button type="button" className="tc-btn tc-btn--pass" {...tap("pass")}><PassIcon /></button>
-        <button type="button" className="tc-btn tc-btn--tackle" {...tap("tackle")}><TackleIcon /></button>
-        <button type="button" className="tc-btn tc-btn--shoot" {...hold("shoot")}><ShootIcon /></button>
-        <button type="button" className="tc-btn tc-btn--sprint" {...hold("sprint")}><SprintIcon /></button>
-      </div>
-    </div>
-  );
+import { useEffect,useRef,useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
+const KEY="animalCupMatchOptions", SK={up:"knockOn",right:"laneChange",down:"heelToHeel",left:"fakeShot"};
+function inp(){if(!window.__touchInput)window.__touchInput={active:false,vx:0,vy:0,shoot:false,pass:false,sprint:false,throughPass:false,lob:false,tackle:false,finesse:false,chip:false,powerShot:false,switchPlayer:false,secondDefender:false,jockey:false};return window.__touchInput}
+const timers=new Map();
+function setA(n,v){const s=inp();s[n]=v;s.active=true} function rel(n){const s=inp();s[n]=false;s.active=s.vx!==0||s.vy!==0}
+function pulse(n,ms=140){const s=inp();s.active=true;s[n]=true;clearTimeout(timers.get(n));timers.set(n,setTimeout(()=>{s[n]=false;s.active=s.vx!==0||s.vy!==0},ms))}
+function buzz(ms=8){try{navigator.vibrate?.(ms)}catch{}} function powerBuzz(){try{navigator.vibrate?.([20,18,45])}catch{}} function cap(e){try{e.currentTarget.setPointerCapture?.(e.pointerId)}catch{}}
+function ballMine(){try{const u=window.require?.("users")?.list?.[0],b=window.__matchGame?.pitch?.ball;return !!(u?.player?.hasBall||(b?.owner?.team&&u?.team===b.owner.team))}catch{return false}}
+function opts(){try{const o=window.__acMatchOptions||JSON.parse(localStorage.getItem(KEY)||"{}");return{...o,scheme:o.scheme||"classic",switchMode:o.switchMode||"auto",switchDelay:Number(o.switchDelay||0),powerShotZoom:o.powerShotZoom!==false,skillMoves:{...SK,...(o.skillMoves||{})}}}catch{return{scheme:"classic",switchMode:"auto",switchDelay:0,powerShotZoom:true,skillMoves:SK}}}
+function phaseOf(p){if(!p)return null;const r=String(p.restartType||p.restart||p.phase||"").toLowerCase();if(p.penalty||r.includes("penalty"))return"penalty";if(p.corner||r.includes("corner"))return"corner";if(p.freeKick||r.includes("free"))return"free";return null}
+function nearest(){try{const u=window.require?.("users")?.list?.[0],t=u?.team,b=window.__matchGame?.pitch?.ball,a=[...(t?.players||[]),...(t?.members||[]),...(t?.children||[])];let best=null,bd=Infinity;for(const p of a){if(!p||p===u.player||!b)continue;const d=(p.x-b.x)**2+(p.y-b.y)**2;if(d<bd){bd=d;best=p}}return best}catch{return null}}
+export default function TouchControls(){
+ const {t}=useLocale(),base=useRef(null),thumb=useRef(null),stick=useRef(null),sp=useRef(null),sw=useRef(null),oneTimer=useRef(null),oneHeld=useRef(false),zoom=useRef(false);
+ const [attack,setAttack]=useState(false),[o,setO]=useState({scheme:"classic",switchMode:"auto",switchDelay:0,powerShotZoom:true,skillMoves:SK}),[phase,setPhase]=useState(null);
+ useEffect(()=>{inp();setO(opts());const f=e=>setO(x=>({...x,...e.detail,skillMoves:{...x.skillMoves,...(e.detail?.skillMoves||{})}}));window.addEventListener("ac-match-options",f);const p=e=>e.preventDefault();document.addEventListener("contextmenu",p,{passive:false});return()=>{window.removeEventListener("ac-match-options",f);document.removeEventListener("contextmenu",p)}},[]);
+ useEffect(()=>{const iv=setInterval(()=>{try{const u=window.require?.("users")?.list?.[0],b=window.__matchGame?.pitch?.ball;setAttack(!!(u?.player?.hasBall||(b?.owner?.team&&b.owner.team===u?.team)))}catch{}setPhase(phaseOf(window.__matchGame?.pitch));},120);return()=>clearInterval(iv)},[]);
+ useEffect(()=>{const iv=setInterval(()=>{if(o.switchMode!=="loose")return;try{const b=window.__matchGame?.pitch?.ball,u=window.require?.("users")?.list?.[0];if(!b||b.owner||!u?.player)return;const n=nearest();if(!n||sw.current)return;sw.current=setTimeout(()=>{sw.current=null;if(!window.__touchInput?.switchPlayer)pulse("switchPlayer",80)},Math.min(600,Math.max(0,o.switchDelay*60)))}catch{}},120);return()=>{clearInterval(iv);if(sw.current)clearTimeout(sw.current)}},[o.switchMode,o.switchDelay]);
+ function down(e){cap(e);stick.current=e.pointerId;move(e)} function move(e){if(stick.current!==null&&e.pointerId!==stick.current)return;const r=base.current?.getBoundingClientRect();if(!r||!thumb.current)return;const m=Math.max(1,Math.min(r.width,r.height)*.36);let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y);if(l>m){x=x/l*m;y=y/l*m}thumb.current.style.transform=`translate(${x}px,${y}px)`;const s=window.__acMatchOptions?.sensitivity||1;setA("vx",Math.max(-1,Math.min(1,x/m*s)));setA("vy",Math.max(-1,Math.min(1,y/m*s)))} function up(e){if(stick.current!==null&&e.pointerId!==stick.current)return;stick.current=null;if(thumb.current)thumb.current.style.transform="translate(0,0)";setA("vx",0);setA("vy",0)}
+ function sprintDown(e){e.preventDefault();cap(e);sp.current=e.currentTarget;e.currentTarget.classList.add("is-down");setA("sprint",true);buzz(10)}
+ function sprintUp(e){e.preventDefault();e.currentTarget.classList.remove("is-down");rel("sprint");sp.current=null}
+ function hold(n,charge=false){return{onPointerDown:e=>{e.preventDefault();cap(e);e.currentTarget.classList.add("is-down");setA(n,true);buzz(10);if(charge)e.currentTarget.classList.add("is-charging")},onPointerUp:e=>{e.preventDefault();e.currentTarget.classList.remove("is-down","is-charging");rel(n);if(charge&&zoom.current){window.__matchZoom?.step?.(1/1.12);zoom.current=false}},onPointerCancel:e=>{e.currentTarget.classList.remove("is-down","is-charging");rel(n);if(charge&&zoom.current){window.__matchZoom?.step?.(1/1.12);zoom.current=false}},onPointerLeave:e=>{e.currentTarget.classList.remove("is-down","is-charging");rel(n);if(charge&&zoom.current){window.__matchZoom?.step?.(1/1.12);zoom.current=false}}}}
+ useEffect(()=>()=>{if(zoom.current){window.__matchZoom?.step?.(1/1.12);zoom.current=false}window.__acShootStarted=0},[]);
+ useEffect(()=>{const iv=setInterval(()=>{if(window.__touchInput?.shoot&&o.powerShotZoom&&ballMine()&&!zoom.current){const t0=window.__acShootStarted;if(t0&&performance.now()-t0>=300){window.__matchZoom?.step?.(1.12);zoom.current=true;powerBuzz()}}},40);return()=>clearInterval(iv)},[o.powerShotZoom]);
+ function shootDown(e){hold("shoot",true).onPointerDown(e);window.__acShootStarted=performance.now()} function shootUp(e){hold("shoot",true).onPointerUp(e);window.__acShootStarted=0} function shootCancel(e){hold("shoot",true).onPointerCancel(e);window.__acShootStarted=0}
+ function tap(n){return{onPointerDown:e=>{e.preventDefault();cap(e);e.currentTarget.classList.add("is-down");pulse(n);buzz(8);if(phase)setPhase(null)},onPointerUp:e=>e.currentTarget.classList.remove("is-down"),onPointerCancel:e=>e.currentTarget.classList.remove("is-down")}}
+ function oneButton(attackMode){return{onPointerDown:e=>{e.preventDefault();cap(e);e.currentTarget.classList.add("is-down");oneHeld.current=false;clearTimeout(oneTimer.current);oneTimer.current=setTimeout(()=>{oneHeld.current=true;if(attackMode){pulse("pass")}else{setA("sprint",true)}},180)},onPointerUp:e=>{e.preventDefault();e.currentTarget.classList.remove("is-down");clearTimeout(oneTimer.current);if(oneHeld.current){if(!attackMode)rel("sprint")}else pulse(attackMode?"shoot":"tackle");oneHeld.current=false},onPointerCancel:e=>{e.currentTarget.classList.remove("is-down");clearTimeout(oneTimer.current);rel(attackMode?"shoot":"sprint");oneHeld.current=false}}}
+ const two=o.scheme==="twoButton",one=o.scheme==="oneButton";
+ const sprintStyle={position:"absolute",right:"calc(20px + env(safe-area-inset-right, 0px))",bottom:"calc(20px + env(safe-area-inset-bottom, 0px))",width:"78px",height:"78px",fontSize:"12.5px"};
+ const clusterStyle={right:"calc(116px + env(safe-area-inset-right, 0px))",bottom:"20px"};
+ return <div className="tc" aria-label={t("match.mobileControls")}>
+  <div className="tc-stick" ref={base} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}><span className="tc-thumb" ref={thumb}/><span className="tc-stick-label">MOVE</span></div>
+  {one||two?<div className={`fc-scheme fc-scheme--${o.scheme}`}>{two?<><button type="button" className="fc-scheme-btn fc-scheme-btn--primary" {...(attack?hold("shoot",true):tap("tackle"))}>{attack?t("match.scheme.action1Attack"):t("match.scheme.action1Defend")}</button><button type="button" className="fc-scheme-btn" {...(attack?hold("pass"):hold("sprint"))}>{attack?t("match.scheme.action2Attack"):t("match.scheme.action2Defend")}</button></>:<button type="button" className="fc-scheme-btn fc-scheme-btn--primary" {...oneButton(attack)}>{attack?t("match.scheme.oneAttack"):t("match.scheme.oneDefend")}<small>{t("match.scheme.holdAlt")}</small></button>}</div>:
+  <><button type="button" className="fc-btn fc-btn--big fc-slot-big fc-ring-sprint" style={sprintStyle} ref={sp} onPointerDown={sprintDown} onPointerUp={sprintUp} onPointerCancel={sprintUp} onPointerLeave={sprintUp}>{t("match.sprint")}</button>
+  <div className="fc-cluster" style={clusterStyle}>
+   <div className={`fc-group ${attack?"":"is-off"}`} aria-hidden={!attack}><button type="button" className="fc-btn fc-btn--main fc-slot-top fc-ring-shoot" onPointerDown={shootDown} onPointerUp={shootUp} onPointerCancel={shootCancel} onPointerLeave={shootCancel}>{t("match.shoot")}<svg className="fc-power" viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="46" pathLength="100"/></svg></button><button type="button" className="fc-btn fc-btn--main fc-slot-mid fc-ring-through" {...tap("throughPass")}>{t("match.through")}</button><button type="button" className="fc-btn fc-btn--main fc-slot-left fc-ring-pass" {...tap("pass")}>{t("match.pass")}</button><button type="button" className="fc-btn fc-btn--sat fc-arc-a fc-ring-finesse" {...hold("finesse")}>{t("match.finesse")}</button><button type="button" className="fc-btn fc-btn--lob fc-arc-b fc-ring-lob" {...tap("lob")}>{t("match.lob")}</button><button type="button" className="fc-btn fc-btn--sat fc-arc-c fc-ring-chip" {...tap("chip")}>{t("match.chip")}</button><button type="button" className="fc-btn fc-btn--sat fc-arc-d fc-ring-power" {...hold("powerShot")}>{t("match.power")}</button></div>
+   <div className={`fc-group ${attack?"is-off":""}`} aria-hidden={attack}><button type="button" className="fc-btn fc-btn--main fc-slot-top fc-ring-tackle" {...tap("tackle")}>{t("match.tackle")}</button><button type="button" className="fc-btn fc-btn--main fc-slot-mid fc-ring-clear" {...tap("lob")}>{t("match.clear")}</button><button type="button" className="fc-btn fc-btn--main fc-slot-left fc-ring-switch" {...tap("switchPlayer")}>{t("match.switch")}</button><button type="button" className="fc-btn fc-btn--sat fc-arc-b fc-ring-second" {...hold("secondDefender")}>{t("match.secondDefender")}</button><button type="button" className="fc-btn fc-btn--sat fc-arc-c fc-ring-jockey" {...hold("jockey")}>{t("match.jockey")}</button></div>
+  </div></>}
+  {phase?<div className={`fc-setpiece fc-setpiece--${phase}`}><button type="button" {...tap(phase==="penalty"?"shoot":"lob")}>{phase==="penalty"?t("match.setPiece.placement"):t("match.setPiece.cross")}</button><button type="button" {...tap(phase==="penalty"?"chip":"pass")}>{phase==="penalty"?t("match.setPiece.chip"):t("match.setPiece.short")}</button><button type="button" {...tap(phase==="penalty"?"powerShot":"throughPass")}>{phase==="penalty"?t("match.setPiece.power"):t("match.setPiece.low")}</button></div>:null}
+ </div>;
 }

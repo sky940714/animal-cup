@@ -1,0 +1,25 @@
+html,body{min-height:100%;margin:0}.cup-page{min-height:100vh;padding:22px;background:radial-gradient(circle at 50% 20%,#76b74c,#4f8a2f 65%,#315b25);font-family:"Trebuchet MS",Arial,sans-serif;color:#4b3822}.cup-bg{position:fixed;inset:0;background:url("/match-runtime-min/images/interface/pattern.png") repeat;opacity:.18;pointer-events:none}.cup-head,.cup-card,.cup-footer{position:relative;z-index:1}.cup-head{max-width:1050px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:15px;color:#fff7e2}.cup-head h1{margin:4px 0;font-size:clamp(28px,5vw,48px);font-family:"Titan One","Trebuchet MS",sans-serif;font-weight:400}.cup-kicker{font-weight:900;font-size:11px;letter-spacing:.16em}.cup-back{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff7e2;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer}.cup-profile{font-weight:900}.cup-card{max-width:1050px;margin:auto;background:#fffef8;border:4px solid #fffef8;border-radius:24px;padding:clamp(20px,4vw,42px);box-shadow:0 14px 35px rgba(25,45,15,.35)}.cup-ribbon{display:inline-block;padding:5px 12px;border-radius:999px;background:#5d9038;color:#fff7e2;font-size:11px;font-weight:900;letter-spacing:.08em}.cup-card h2{font-size:clamp(24px,4vw,38px);margin:14px 0 8px}.cup-card p{font-size:16px;line-height:1.5;color:#6f604a}.cup-team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.cup-team{border:2px solid rgba(120,90,50,.15);border-radius:15px;background:#fff;padding:12px;cursor:pointer;display:grid;justify-items:center;gap:6px}.cup-team.is-on{border-color:#5d9038;background:#f0f8e8;box-shadow:0 0 0 3px rgba(93,144,56,.14)}.cup-team img{width:65px;height:65px;object-fit:contain}.cup-primary,.cup-secondary{border:0;border-radius:15px;padding:14px 20px;font-size:16px;font-weight:900;cursor:pointer}.cup-primary{width:100%;background:#5d9038;color:#fff7e2;box-shadow:0 5px 0 #41702a}.cup-secondary{margin-top:12px;width:100%;background:#f4eed9;color:#5d9038}.cup-progress{height:10px;background:#eadfca;border-radius:99px;margin:14px 0 25px;overflow:hidden}.cup-progress i{display:block;height:100%;background:#5d9038;border-radius:inherit}.cup-bracket{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0 28px}.cup-round{padding:15px;border-radius:15px;background:#f7f1df;border:2px solid transparent}.cup-round.active{border-color:#7cb24a;background:#f0f8e8}.cup-round small{font-weight:900;color:#7a6a52;font-size:10px}.cup-match{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:14px;font-weight:800}.cup-match span:last-child{text-align:right}.cup-match b{color:#5d9038}.cup-hero{text-align:center;padding:22px;border-radius:18px;background:#f0f8e8;display:grid;gap:5px;font-size:20px}.cup-hero b{font-size:30px;color:#5d9038}.cup-footer{text-align:center;color:#fff7e2;opacity:.85;font-size:12px;margin:16px}.you{color:#5d9038}@media(max-width:700px){.cup-head{flex-wrap:wrap}.cup-profile{width:100%}.cup-team-grid{grid-template-columns:repeat(2,1fr)}.cup-bracket{grid-template-columns:1fr}}
+
+/* ===== championship cup dark mode ===== */
+.ac-dark .cup-page {
+  background:radial-gradient(circle at 50% 0%,#30472b 0%,#111811 68%,#0b100d 100%);
+  color:#edf4e9;
+}
+.ac-dark .cup-bg { opacity:.08; filter:brightness(.55); }
+.ac-dark .cup-head { color:#f5f7ef; }
+.ac-dark .cup-back { background:#1b241c; border-color:#465446; color:#e6f0df; }
+.ac-dark .cup-profile { color:#d7e7ce; }
+.ac-dark .cup-card { background:#171d18; border-color:#2e392f; box-shadow:0 14px 35px rgba(0,0,0,.38); }
+.ac-dark .cup-card p { color:#b7c3b3; }
+.ac-dark .cup-team { background:#222b23; border-color:#39463a; color:#edf4e9; }
+.ac-dark .cup-team.is-on { background:#2a3a29; border-color:#78ad50; }
+.ac-dark .cup-round { background:#222b23; color:#edf4e9; }
+.ac-dark .cup-round.active { background:#2a3a29; border-color:#78ad50; }
+.ac-dark .cup-round small { color:#aebaa9; }
+.ac-dark .cup-secondary { background:#263127; color:#cfe8bc; }
+.ac-dark .cup-progress { background:#303a31; }
+.ac-dark .cup-match b { color:#9fd172; }
+.ac-dark .cup-hero { background:#263426; color:#edf4e9; }
+.ac-dark .cup-hero b,.ac-dark .you { color:#9fd172; }
+
+.cup-profile{display:flex;align-items:center;gap:10px}.cup-profile .theme-toggle{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff7e2}.ac-dark .cup-profile .theme-toggle{background:#1b241c;border-color:#465446;color:#dff2ce}

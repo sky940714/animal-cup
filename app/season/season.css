@@ -1,0 +1,22 @@
+.season-page{min-height:100vh;padding:22px;background:radial-gradient(circle at 50% 10%,#76b74c,#4f8a2f 70%);font-family:"Trebuchet MS",Arial,sans-serif;color:#4b3822}.season-head,.season-card{max-width:1100px;margin-left:auto;margin-right:auto}.season-head{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#fff7e2;margin-bottom:18px}.season-head h1{margin:4px 0;font-size:clamp(30px,5vw,48px)}.season-head button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 14px;font-weight:900}.season-tools{display:flex;align-items:center;gap:10px;font-weight:900}.season-card{background:var(--ak-card,#fffef8);border:3px solid var(--ak-edge,#fffef8);border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 12px 30px rgba(25,45,15,.28);margin-bottom:16px}.season-ribbon{display:inline-block;background:#5d9038;color:#fff;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:900}.season-card h2{font-size:32px;margin:12px 0 8px}.season-card p{color:#6f604a;line-height:1.5}.team-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:22px 0}.team-picker button{padding:13px 8px;border:2px solid rgba(100,80,40,.15);border-radius:13px;background:#fff;color:#4a6b35;font-weight:900;cursor:pointer}.team-picker button.selected{background:#5d9038;color:#fff;border-color:#5d9038}.season-primary,.season-secondary{width:100%;border:0;border-radius:15px;padding:14px;font-weight:900;font-size:16px;cursor:pointer}.season-primary{background:#5d9038;color:#fff;box-shadow:0 5px 0 #41702a}.season-secondary{margin-top:12px;background:#f4eed9;color:#5d9038}.season-status{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:2px solid rgba(100,80,40,.12)}.season-status span{font-size:11px;font-weight:900;letter-spacing:.08em}.bracket{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:14px;margin:20px 0}.bracket>div{display:grid;align-content:center;gap:12px}.bracket h3{text-align:center;margin:0;color:#5d9038}.fixture{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;background:var(--ak-soft,#f7f1df);border-radius:14px;padding:10px;font-size:12px}.fixture>b{color:#8b7b61}.team{padding:8px;border-radius:9px;background:rgba(255,255,255,.45);font-weight:800}.team.you{outline:2px solid #7cb24a;background:#edf8e5}.team.muted{opacity:.5}.team small{display:block;color:#5d9038;font-size:8px}.season-hero{text-align:center;padding:22px;background:var(--ak-soft,#eef8e7);border-radius:18px;display:grid;gap:5px}.season-hero b{font-size:28px;color:#5d9038}.season-progress{height:12px;border-radius:99px;background:#e4dcc8;overflow:hidden}.season-progress i{display:block;height:100%;background:#5d9038;border-radius:inherit}@media(max-width:760px){.season-head{flex-wrap:wrap}.season-tools{margin-left:auto}.team-picker{grid-template-columns:repeat(2,1fr)}.bracket{grid-template-columns:1fr}.fixture{font-size:13px}}
+
+/* ===== season dark mode ===== */
+.ac-dark .season-page {
+  background:radial-gradient(circle at 50% 0%,#30472b 0%,#111811 68%,#0b100d 100%);
+  color:#edf4e9;
+}
+.ac-dark .season-head { color:#f5f7ef; }
+.ac-dark .season-head>button {
+  background:#1b241c;
+  border-color:#465446;
+  color:#e6f0df;
+}
+.ac-dark .season-card { background:#171d18; border-color:#2e392f; box-shadow:0 14px 35px rgba(0,0,0,.38); }
+.ac-dark .season-card p { color:#b7c3b3; }
+.ac-dark .team-picker button { background:#222b23; border-color:#39463a; color:#edf4e9; }
+.ac-dark .team-picker button.selected { background:#2a3a29; border-color:#78ad50; color:#f2f8ec; }
+.ac-dark .fixture { background:#222b23; border-color:#354035; color:#edf4e9; }
+.ac-dark .fixture .muted { color:#7f8c7b; }
+.ac-dark .season-secondary { background:#263127; color:#cfe8bc; }
+.ac-dark .season-progress { background:#303a31; }
+.ac-dark .season-hero { background:#263426; color:#edf4e9; }

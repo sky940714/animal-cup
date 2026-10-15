@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { portraitSrc, runtimeHeadSrc } from "../data/teams";
 import MatchEvents from "./MatchEvents";
 import TouchControls from "./TouchControls";
+import RefereeSystem from "./RefereeSystem";
+import RushCup from "./RushCup";
+import { useUserAssist } from "../game/userAssist";
 import LangSwitcher from "../i18n/LangSwitcher";
 import LoadingScreen from "./LoadingScreen";
 import GoalFx from "./GoalFx";
 import { StatsBars, readStats } from "./StatsPanel";
 import { captureMatch } from "./captureMatch";
+import { recordMatch, recordCupResult, claimDaily } from "../game/cup";
 import { sfx } from "../audio/SoundBank";
 import { IconCamera, IconCheck, IconSoundOn, IconSoundOff, IconZoomIn, IconZoomOut, IconReplay, IconHome } from "../ui/Icons";
 
@@ -33,9 +37,9 @@ function Scoreboard({ teams }) {
   const { t } = useLocale();
   const [score, setScore] = useState([0, 0]);
   const [minute, setMinute] = useState(0);
-  const [poss, setPoss] = useState(null);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(null);
+
   useEffect(() => {
     const id = setInterval(() => {
       const p = window.__matchGame && window.__matchGame.pitch;
@@ -44,24 +48,35 @@ function Scoreboard({ teams }) {
         setMinute(Math.min(90, Math.floor((p.matchTime || 0) / 60)));
       }
       const s = readStats();
-      if (s) { setPoss(s.possession || { red: 50, blue: 50 }); if (open) setData(s); }
+      if (s) {
+        if (open) setData(s);
+      }
     }, 500);
     return () => clearInterval(id);
   }, [open]);
+
   const beast = (id) => (
-    <span className="ms-head"><img src={portraitSrc(id)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = runtimeHeadSrc(id); }} /></span>
+    <span className="ms-head">
+      <img src={portraitSrc(id)} alt="" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = runtimeHeadSrc(id); }} />
+    </span>
   );
   const flag = (id) => (
     <img className="ms-flag" src={`/match-runtime-min/data/teams/${id}/flag.png`} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
   );
-  const p = poss || { red: 50, blue: 50 };
-  // toggle the inline dropdown (no modal): tap the bar to drop the full stats
-  // down beneath it, tap again to collapse.
-  const toggle = () => { setOpen((o) => !o); setData(readStats()); };
-  const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+  const toggle = (e) => {
+    e?.stopPropagation();
+    setOpen((o) => !o);
+    setData(readStats());
+  };
+  const onKey = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle(e);
+    }
+  };
+
   return (
-    <div className={`match-score${open ? " is-open" : ""}`} role="button" tabIndex={0}
-         aria-expanded={open} aria-label={t("stats.title")} onClick={toggle} onKeyDown={onKey}>
+    <div className={`match-score${open ? " is-open" : ""}`} aria-label={t("stats.title")}>
       <span className="ms-row">
         <span className="ms-side">{flag(teams.red)}{beast(teams.red)}</span>
         <span className="ms-num">{score[0]}</span>
@@ -69,12 +84,12 @@ function Scoreboard({ teams }) {
         <span className="ms-num">{score[1]}</span>
         <span className="ms-side">{beast(teams.blue)}{flag(teams.blue)}</span>
       </span>
-      <span className="ms-poss">
-        <i className="ms-pct ms-pct--r">{p.red}%</i>
-        <span className="ms-bar"><span className="ms-barR" style={{ width: p.red + "%" }} /><span className="ms-barB" style={{ width: p.blue + "%" }} /></span>
-        <i className="ms-pct ms-pct--b">{p.blue}%</i>
-        <svg className="ms-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 10l4 4 4-4" /></svg>
-      </span>
+      <button type="button" className={`ms-stats-toggle${open ? " is-open" : ""}`} onClick={toggle} onKeyDown={onKey}
+              aria-expanded={open} aria-label={t("stats.title")}>
+        <svg className="ms-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M8 10l4 4 4-4" />
+        </svg>
+      </button>
       {open ? <div className="ms-detail"><StatsBars data={data} /></div> : null}
     </div>
   );
@@ -165,13 +180,20 @@ function ControlsLegend({ t }) {
     );
   }
   const rows = [
-    { keys: ["↑", "↓", "←", "→"], a: t("controls.move") },
-    { keys: ["A"], a: t("controls.pass") },
-    { keys: ["D"], a: t("controls.shoot") },
-    { keys: ["W"], a: t("controls.lob") },
-    { keys: ["S"], a: t("controls.tackle") },
+    { keys: ["W", "A", "S", "D"], a: t("controls.move") },
+    { keys: ["J"], a: t("controls.pass") },
+    { keys: ["K"], a: "Through pass" },
+    { keys: ["L"], a: t("controls.shoot") },
+    { keys: ["F"], a: "Finesse" },
+    { keys: ["C"], a: "Chip" },
+    { keys: ["P"], a: "Power shot" },
+    { keys: ["I"], a: t("controls.tackle") },
     { keys: ["Q"], a: t("controls.switch") },
+    { keys: ["E"], a: "2nd defender" },
+    { keys: ["Ctrl"], a: t("controls.jockey") },
+    { keys: ["T"], a: t("controls.lob") },
     { keys: ["Shift"], a: t("controls.sprint") },
+    { keys: ["Esc"], a: "Pause" },
   ];
   return (
     <div className="ctrl-legend">
@@ -188,18 +210,23 @@ function ControlsLegend({ t }) {
           <span className="ctrl-legend__act">{r.a}</span>
         </div>
       ))}
+      <div className="ctrl-legend__note">{t("controls.modNote")}</div>
     </div>
   );
 }
 
 export default function MatchChrome() {
   const { t } = useLocale();
+  // Copy the settings' assisted/manual pass mode onto the live engine users
+  // (user.passing 0–3) — the assist knob the engine honours at match time.
+  useUserAssist();
   const [loading, setLoading] = useState("cover"); // "cover" | "parting" | false
   const [result, setResult] = useState(null); // { red, blue, score:[r,b] }
   const [teams, setTeams] = useState(null); // { red, blue } for the scoreboard
   const [forms, setForms] = useState(null); // { red:{name}, blue:{name} } chosen formations
   const [shot, setShot] = useState("idle"); // idle | busy | done — screenshot button
-  const [finalStats, setFinalStats] = useState(null); // full-time stats snapshot
+  const [finalStats, setFinalStats] = useState(null);
+  const [rushResult, setRushResult] = useState(null); // full-time stats snapshot
   // lighting system (owner 2026-06-12): morning / noon / night wash over the
   // SIMULATION only — random per match, ?light= overrides for tuning
   const [light, setLight] = useState(null);
@@ -207,6 +234,7 @@ export default function MatchChrome() {
   // keyboard legend; touch devices get on-screen joystick + buttons instead.
   const [play, setPlay] = useState(false);
   const [touch, setTouch] = useState(false);
+  const recordedRef = useRef(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const modes = ["morning", "noon", "night"];
@@ -264,8 +292,34 @@ export default function MatchChrome() {
       if (e && e.detail) setTeams({ red: e.detail.red, blue: e.detail.blue });
     }
     function onEnded(e) {
-      setResult(e.detail);
+      const detail = e && e.detail ? e.detail : null;
+      if (!detail) return;
+      setResult(detail);
       setFinalStats(readStats()); // freeze the stats at the whistle
+      // Career rewards are only for matches the player actually participates in.
+      // AI-vs-AI is watch/simulation mode, so it never grants career rewards.
+      const params = new URLSearchParams(window.location.search);
+      const humanControlled = params.get("play") === "1";
+      if (!humanControlled) return;
+      // The runtime owns the match simulation; this seam owns career persistence.
+      // Guard against duplicate end events so one match can never award stats twice.
+      if (!recordedRef.current) {
+        recordedRef.current = true;
+        const score = Array.isArray(detail.score) ? detail.score.map(Number) : [0, 0];
+        recordMatch({
+          score,
+          red: detail.red,
+          blue: detail.blue,
+          mode: params.get("mode") || "quick",
+        });
+        const mode = params.get("mode") || "quick";
+        if (mode === "cup") {
+          recordCupResult(score);
+        }
+        if (mode === "daily" && score[0] > score[1]) {
+          claimDaily();
+        }
+      }
     }
     function onForms(e) {
       if (e && e.detail) setForms(e.detail);
@@ -273,6 +327,8 @@ export default function MatchChrome() {
     window.addEventListener("ab-match-started", onStarted);
     window.addEventListener("ab-match-ended", onEnded);
     window.addEventListener("ab-formations", onForms);
+    const onRushResult = (e) => setRushResult(e.detail || null);
+    window.addEventListener("ac-rush-result", onRushResult);
     // Dismiss ONLY on ab-match-started — that fires after the crowd is baked,
     // so the curtain covers the bake instead of exposing a 4-FPS run-in.
     // Long fallback in case the event never arrives (boot failure).
@@ -281,6 +337,7 @@ export default function MatchChrome() {
       window.removeEventListener("ab-match-started", onStarted);
       window.removeEventListener("ab-match-ended", onEnded);
       window.removeEventListener("ab-formations", onForms);
+      window.removeEventListener("ac-rush-result", onRushResult);
       clearTimeout(fallback);
     };
   }, []);
@@ -318,6 +375,7 @@ export default function MatchChrome() {
               {winner ? t("match.win", { name: tn(winner) }) : t("match.draw")}
             </b>
             {finalStats ? <div className="match-result__stats"><StatsBars data={finalStats} /></div> : null}
+            {rushResult ? <div className="rush-result"><b>{t("rush.final")}</b><span>{t("rush.fans",{fans:rushResult.results?.[0]?.fans||0})}</span><strong>{t("rush.division",{division:rushResult.division||"ROOKIE"})}</strong><small>{rushResult.fans||0} fans</small></div> : null}
             <div className="match-result__actions">
               {/* native listener, NOT React onClick: on the end screen the
                   engine shim re-dispatches pointer events (one physical click
@@ -348,7 +406,11 @@ export default function MatchChrome() {
 
 
       {play && !touch && !result ? <ControlsLegend t={t} /> : null}
+      {play && !result ? <RushCup /> : null}
       {play && touch && !loading && !result ? <TouchControls /> : null}
+      {play && !result ? <RefereeSystem /> : null}
+      {/* FC-style controlled-player info (role + weak-foot/skill stars + the
+          two key stats for that role) — polls users.list[0].player */}
 
       <MatchEvents />
 

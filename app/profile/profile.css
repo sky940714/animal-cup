@@ -1,0 +1,39 @@
+.profile-page{min-height:100vh;padding:22px;background:radial-gradient(circle at 50% 10%,#76b74c,#4f8a2f 70%);font-family:"Trebuchet MS",Arial,sans-serif;color:#4b3822}.profile-head,.profile-grid{max-width:1100px;margin:auto}.profile-head{display:flex;align-items:center;justify-content:space-between;gap:15px;color:#fff7e2;margin-bottom:18px}.profile-head h1{margin:4px 0;font-size:clamp(28px,5vw,48px)}.profile-head button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 14px;font-weight:900}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.profile-card{background:var(--ak-card,#fffef8);border-radius:22px;padding:24px;box-shadow:0 10px 25px rgba(30,50,20,.25);border:3px solid var(--ak-edge,#fffef8)}.profile-card h2{margin-top:0}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--ak-soft,#f1f8e8);border-radius:14px;padding:13px;display:grid;gap:5px}.stat b{font-size:17px}.stat small,.unlock small,.history small{opacity:.65}.upgrade{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(100,80,40,.12)}.upgrade div{display:grid;gap:4px}.upgrade span{letter-spacing:2px}.upgrade button,.unlock button,.daily-card button,.history button{border:0;border-radius:10px;padding:8px 11px;background:#5d9038;color:#fff;font-weight:900;cursor:pointer}.upgrade button:disabled,.daily-card button:disabled{opacity:.5;cursor:not-allowed}.unlock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.unlock{padding:14px;border-radius:15px;background:var(--ak-soft,#f7f1df);display:grid;gap:5px}.unlock>span{font-size:28px}.unlock.open{outline:2px solid #7cb24a}.achievement-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.achievement{padding:12px;border-radius:12px;background:var(--ak-soft,#f4eed9);opacity:.55}.achievement.done{opacity:1;outline:2px solid #7cb24a}.history{display:grid;gap:7px;max-height:340px;overflow:auto}.history-row{display:grid;grid-template-columns:70px 1fr auto auto;gap:9px;align-items:center;padding:10px;border-radius:12px;background:var(--ak-soft,#f7f1df);font-size:13px}.daily-card{display:grid;gap:8px}.profile-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2b1a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:900}@media(max-width:760px){.profile-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.unlock-grid{grid-template-columns:repeat(2,1fr)}.history-row{grid-template-columns:1fr auto}.history-row span,.history-row small{display:none}}
+
+/* ===== profile dark mode + UI polish ===== */
+.ac-dark .profile-page {
+  background: radial-gradient(circle at 50% 0%, #30472b 0%, #111811 70%, #0b100d 100%);
+  color:#edf4e9;
+}
+.ac-dark .profile-head { color:#f5f7ef; }
+.ac-dark .profile-head button {
+  background:#1b241c;
+  border-color:#465446;
+  color:#e6f0df;
+}
+.ac-dark .profile-card {
+  background:#171d18;
+  border-color:#2e392f;
+  box-shadow:0 12px 28px rgba(0,0,0,.32);
+}
+.ac-dark .profile-card h2 { color:#f0f5ec; }
+.ac-dark .profile-card p { color:#b7c3b3; }
+.ac-dark .stat,.ac-dark .unlock,.ac-dark .achievement,.ac-dark .history-row {
+  background:#222b23;
+  color:#edf4e9;
+}
+.ac-dark .stat small,.ac-dark .unlock small,.ac-dark .history small { color:#b7c3b3; }
+.ac-dark .upgrade { border-bottom-color:#354035; }
+.ac-dark .upgrade span { color:#cfe8bc; }
+.ac-dark .achievement { opacity:.62; }
+.ac-dark .achievement.done { background:#263426; outline-color:#76ad4d; opacity:1; }
+.ac-dark .unlock.open { background:#263426; outline-color:#76ad4d; }
+.ac-dark .daily-card > span { color:#cfe8bc; }
+.ac-dark .history button,.ac-dark .upgrade button,.ac-dark .unlock button,.ac-dark .daily-card button {
+  background:#6aa342;
+  color:#fff;
+}
+.ac-dark .history button:hover,.ac-dark .upgrade button:hover,.ac-dark .unlock button:hover,.ac-dark .daily-card button:hover { background:#7ab653; }
+.profile-page button { transition:transform .14s ease, filter .14s ease, background .14s ease; }
+.profile-page button:hover:not(:disabled) { transform:translateY(-1px); filter:brightness(1.03); }
+.profile-page button:active:not(:disabled) { transform:translateY(1px); }

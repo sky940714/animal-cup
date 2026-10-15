@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { rollFormations } from "./data/formations";
+import { readGameplay, getGameplayConfig } from "./game/gameplay";
 
 const runtimeBase = "/match-runtime-min";
 
@@ -132,6 +133,13 @@ function emitStage(msg) {
   try { window.dispatchEvent(new CustomEvent("ab-load-stage", { detail: msg })); } catch (e) {}
 }
 
+function installGameplayLayer(){
+  const settings=readGameplay();
+  const config=getGameplayConfig();
+  window.__acGameplay={settings,config};
+  window.__acRules={states:["kickoff","inPlay","cornerStage1","cornerStage2","freeKickAim","penaltyAim","goalKick","throwIn","halfTime","fullTime"],shotTypes:["normal","finesse","chip","power"],passTypes:["ground","through","lofted","cross"]};
+}
+
 async function bootRuntime() {
   if (window.__gameRuntimeBooted) return;
   window.__gameRuntimeBooted = true;
@@ -150,6 +158,7 @@ async function bootRuntime() {
   }, 500);
 
   installStylesheets();
+  installGameplayLayer();
   installForceRefresh();
   log("stylesheets + forceRefresh installed");
 
@@ -227,12 +236,43 @@ async function bootRuntime() {
     ai: params.get("ai") || (params.get("play") === "1" ? 0 : 3),
     // which kit YOUR team (red slot) wears: home / away (opponent gets contrast)
     side: params.get("side") || "home",
+    gameplay: readGameplay(),
   });
   log("__startStandaloneMatch returned — waiting for ab-match-started event");
   markBoot("startStandaloneMatch returned");
 }
 
+
+// FC 27-style PC keyboard bridge: supports WASD alongside the game's original
+// arrow/A/W/D/S layout. Advanced actions reuse the same controller contract.
+function installFcKeyboardBridge() {
+  if (typeof window === "undefined" || window.__acFcKeyboard) return;
+  window.__acFcKeyboard = true;
+  const down = new Set();
+  const set = (k,v) => { const t = window.__touchInput || (window.__touchInput = {active:true,vx:0,vy:0}); t.active=true; t[k]=v; };
+  const move = () => {
+    const x=(down.has("d")?1:0)-(down.has("a")?1:0), y=(down.has("s")?1:0)-(down.has("w")?1:0);
+    const t=window.__touchInput||(window.__touchInput={active:true,vx:0,vy:0});
+    t.vx=x; t.vy=y;
+  };
+  window.addEventListener("keydown",(e)=>{
+    const k=e.key.toLowerCase();
+    if(["w","a","s","d","shift","control","j","k","f","c","p","i","o","q","e","t"].includes(k)) e.preventDefault();
+    down.add(k); move();
+    if(k==="shift")set("sprint",true); if(k==="control")set("jockey",true);
+    if(k==="j")set("pass",true); if(k==="k")set("throughPass",true);
+    if(k==="l")set("shoot",true); if(k==="f")set("finesse",true); if(k==="c")set("chip",true); if(k==="p")set("powerShot",true);
+    if(k==="i")set("tackle",true); if(k==="o")set("tackle",true); if(k==="q")set("switchPlayer",true); if(k==="e")set("secondDefender",true); if(k==="t")set("lob",true);
+  },{passive:false});
+  window.addEventListener("keyup",(e)=>{
+    const k=e.key.toLowerCase(); down.delete(k); move();
+    if(k==="shift")set("sprint",false); if(k==="control")set("jockey",false);
+    if(k==="l")set("shoot",false); if(k==="f")set("finesse",false); if(k==="p")set("powerShot",false); if(k==="e")set("secondDefender",false);
+  });
+}
+
 export default function GameClient() {
+  installFcKeyboardBridge();
   const [mounted, setMounted] = useState(false);
   const bootStarted = useRef(false);
 

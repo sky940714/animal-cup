@@ -1,22 +1,26 @@
 {
-  "name": "animal-cup",
+  "name": "animal-cup-remastered",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "rm -rf .next && next dev -p 13000",
+    "dev": "node script/clean.mjs .next && next dev -p 13000",
     "lan": "node script/lan-server.mjs",
     "dev:lan": "node script/lan-dev.mjs",
-    "prebuild": "rm -rf .next",
+    "prebuild": "node script/clean.mjs .next",
     "build": "node script/stamp-sw-version.mjs && node script/safe-build.mjs",
-    "build:worker": "rm -rf .next .open-next && node script/stamp-sw-version.mjs && opennextjs-cloudflare build",
-    "start": "next start -p 13000"
+    "build:worker": "node script/clean.mjs .next .open-next && node script/stamp-sw-version.mjs && opennextjs-cloudflare build",
+    "start": "next start -p 13000",
+    "ios:sync": "npx cap sync ios",
+    "ios:add": "npx cap add ios",
+    "ios:assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#5d9038' --iconBackgroundColorDark '#5d9038' --splashBackgroundColor '#5d9038' --splashBackgroundColorDark '#5d9038'"
   },
   "dependencies": {
     "next": "15.5.19",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@capacitor/core": "8.5.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250109.0",
@@ -25,7 +29,10 @@
     "sharp": "^0.34.5",
     "typescript": "5.8.2",
     "wrangler": "^4.86.0",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "@capacitor/cli": "8.5.2",
+    "@capacitor/ios": "8.5.2",
+    "@capacitor/assets": "3.0.5"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -33,5 +40,6 @@
       "esbuild",
       "workerd"
     ]
-  }
+  },
+  "description": "Animal Cup Remastered — a storybook animal football game."
 }
